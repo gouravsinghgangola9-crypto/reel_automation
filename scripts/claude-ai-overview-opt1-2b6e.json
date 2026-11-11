@@ -1,0 +1,66 @@
+{
+  "id": "claude-ai-overview-opt1-2b6e",
+  "title": "Claude AI overview — Why Devs Switch",
+  "scenes": [
+    {
+      "text": "Most people treat AI like a search bar. Claude works more like a senior teammate.",
+      "visual": "logo_splash",
+      "headline": "CLAUDE AI",
+      "duration": 0.0,
+      "data": {
+        "badge": "01 · HOOK",
+        "sub": "Built by Anthropic"
+      }
+    },
+    {
+      "text": "You can drop entire codebases, docs, or PDFs into one prompt and get grounded answers.",
+      "visual": "stat_card",
+      "headline": "MASSIVE CONTEXT",
+      "duration": 0.0,
+      "data": {
+        "stat": "200K+",
+        "label": "tokens of context in a single session"
+      }
+    },
+    {
+      "text": "With Claude Code in your terminal, it reads files, edits code, and runs tests automatically.",
+      "visual": "code_card",
+      "headline": "REAL EXECUTION",
+      "duration": 0.0,
+      "data": {
+        "code": "$ claude\n> build reel automation\n✓ scripts created\n✓ pipeline verified"
+      }
+    },
+    {
+      "text": "Less fluff, cleaner code, and transparent step-by-step thinking you can actually trust.",
+      "visual": "text_card",
+      "headline": "CLEAR REASONING",
+      "duration": 0.0,
+      "data": {
+        "badge": "WHY IT STICKS"
+      }
+    },
+    {
+      "text": "Save this Reel and follow for more practical AI workflows you can run for free.",
+      "visual": "logo_splash",
+      "headline": "TRY IT TODAY",
+      "duration": 0.0,
+      "data": {
+        "badge": "FOLLOW + SAVE"
+      }
+    }
+  ],
+  "topic": "Claude AI overview",
+  "angle": "myth_buster",
+  "angle_label": "Option 1 · Bold Hook & Myth-Buster",
+  "hook": "Most people use AI just for quick chat replies. Here is why Claude feels completely different.",
+  "cta": "Save this Reel and try Claude on your next real project.",
+  "voice": "en-US-AndrewNeural",
+  "music": null,
+  "status": "rendered",
+  "batch_id": "20261111-200744-0b2b6e",
+  "option_index": 1,
+  "output_file": "claude-ai-overview-opt1-2b6e.mp4",
+  "created_at": "2026-11-11T20:07:44+00:00",
+  "updated_at": "2026-11-11T20:08:41+00:00"
+}

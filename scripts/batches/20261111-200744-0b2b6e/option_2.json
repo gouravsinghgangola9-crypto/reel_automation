@@ -1,0 +1,65 @@
+{
+  "id": "claude-ai-overview-opt2-2b6e",
+  "title": "Claude AI overview — 3 Things to Know",
+  "scenes": [
+    {
+      "text": "Three reasons creators and developers rely on Claude every single day.",
+      "visual": "title_card",
+      "headline": "3 REASONS PEOPLE SWITCH",
+      "duration": 0.0,
+      "data": {
+        "badge": "30-SEC BREAKDOWN"
+      }
+    },
+    {
+      "text": "Number one: it writes sharp, human-sounding copy without robotic filler.",
+      "visual": "text_card",
+      "headline": "1 · NATURAL WRITING",
+      "duration": 0.0,
+      "data": {
+        "badge": "TAKEAWAY 01"
+      }
+    },
+    {
+      "text": "Number two: Claude plans across multiple files and catches edge cases before you ship.",
+      "visual": "code_card",
+      "headline": "2 · CODEBASE FLUENCY",
+      "duration": 0.0,
+      "data": {
+        "code": "plan -> edit -> test -> verify\n# zero copy-paste loops"
+      }
+    },
+    {
+      "text": "Number three: built around helpful, honest, and predictable behavior under the hood.",
+      "visual": "stat_card",
+      "headline": "3 · SAFE BY DESIGN",
+      "duration": 0.0,
+      "data": {
+        "stat": "3x",
+        "label": "faster from idea to working prototype"
+      }
+    },
+    {
+      "text": "Save this post and follow for the next Claude automation breakdown.",
+      "visual": "logo_splash",
+      "headline": "YOUR TURN",
+      "duration": 0.0,
+      "data": {
+        "badge": "SAVE THIS"
+      }
+    }
+  ],
+  "topic": "Claude AI overview",
+  "angle": "three_points",
+  "angle_label": "Option 2 · 3 Fast Takeaways",
+  "hook": "Three reasons creators and engineers are moving their daily workflow to Claude.",
+  "cta": "Comment 'CLAUDE' if you want the automation setup link.",
+  "voice": "en-US-AndrewNeural",
+  "music": null,
+  "status": "pending",
+  "batch_id": "20261111-200744-0b2b6e",
+  "option_index": 2,
+  "output_file": null,
+  "created_at": "2026-11-11T20:07:44+00:00",
+  "updated_at": "2026-11-11T20:07:44+00:00"
+}

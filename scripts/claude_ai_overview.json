@@ -1,0 +1,63 @@
+{
+  "id": "claude-ai-overview",
+  "title": "Claude AI Overview",
+  "topic": "Claude AI overview",
+  "angle": "custom",
+  "angle_label": "Starter Showcase Reel",
+  "hook": "Most people treat AI like a search bar. Claude works more like a senior teammate.",
+  "cta": "Save this Reel and follow for more practical Claude workflows.",
+  "voice": "en-US-AndrewNeural",
+  "status": "approved",
+  "scenes": [
+    {
+      "visual": "logo_splash",
+      "headline": "CLAUDE BY ANTHROPIC",
+      "text": "Most people treat AI like a search bar. Claude works more like a senior teammate.",
+      "duration": 0,
+      "data": {
+        "badge": "01 · INTRO",
+        "sub": "Built for deep reasoning & real work"
+      }
+    },
+    {
+      "visual": "stat_card",
+      "headline": "MASSIVE CONTEXT WINDOW",
+      "text": "Drop entire codebases, PDFs, or research notes into one prompt without losing the thread.",
+      "duration": 0,
+      "data": {
+        "badge": "02 · SCALE",
+        "stat": "200K+",
+        "label": "tokens of context in a single session"
+      }
+    },
+    {
+      "visual": "code_card",
+      "headline": "CLAUDE CODE IN YOUR TERMINAL",
+      "text": "Inside Claude Code, it reads your project, writes multi-file automations, and verifies every output.",
+      "duration": 0,
+      "data": {
+        "badge": "03 · EXECUTION",
+        "code": "$ ./reel topic \"Claude AI\"\n> generating 3 scripts...\n> synthesizing voiceover...\n✓ output/claude-ai-overview.mp4"
+      }
+    },
+    {
+      "visual": "text_card",
+      "headline": "ZERO EXTRA API FEES",
+      "text": "Run voiceover, animated captions, and H.264 video rendering locally on your own machine.",
+      "duration": 0,
+      "data": {
+        "badge": "04 · $0 PIPELINE"
+      }
+    },
+    {
+      "visual": "logo_splash",
+      "headline": "START CREATING",
+      "text": "Save this Reel and follow for more free local AI automations.",
+      "duration": 0,
+      "data": {
+        "badge": "05 · SAVE + FOLLOW",
+        "sub": "Powered by ReelForge"
+      }
+    }
+  ]
+}

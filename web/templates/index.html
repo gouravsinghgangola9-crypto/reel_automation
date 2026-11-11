@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReelForge — Local Reel Automation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#121110',
+            charcoal: '#1B1917',
+            cardbg: '#2D2B28',
+            coral: '#D97757',
+            corallight: '#F4A284',
+            cream: '#F5EDE4',
+            muted: '#A39E98',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-obsidian text-cream min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div class="flex items-center gap-3">
+        <img src="/claude.svg" alt="Claude" class="w-10 h-10 rounded-lg border border-white/10" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight">ReelForge</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-coral/20 text-corallight border border-coral/40">$0 Local Pipeline</span>
+          </div>
+          <p class="text-xs text-muted">1080×1920 Instagram Reel Automation · Topic → 3 Scripts → Render</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <button onclick="batchRenderApproved()" class="px-3 py-2 rounded-lg bg-cardbg hover:bg-white/10 border border-white/10 font-medium transition">
+          Render All Pending/Approved
+        </button>
+        <button onclick="refreshState()" class="px-3 py-2 rounded-lg bg-cardbg hover:bg-white/10 border border-white/10 font-medium transition">
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Two Entry Flows -->
+    <section class="bg-charcoal border border-white/10 rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button id="tabBtnTopic" onclick="switchTab('topic')"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-coral text-obsidian transition">
+            Option 1 · Topic → 3 Scripts
+          </button>
+          <button id="tabBtnScript" onclick="switchTab('script')"
+            class="px-4 py-2 rounded-lg text-sm font-semibold bg-cardbg text-cream/80 hover:text-cream transition">
+            Option 2 · Full Script → Auto Render
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-muted">
+          <label for="voiceSelect">Voice:</label>
+          <select id="voiceSelect" class="bg-cardbg border border-white/10 rounded-lg px-2.5 py-1.5 text-cream text-xs focus:outline-none focus:border-coral">
+            <option value="{{ default_voice }}">{{ default_voice }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Option 1 Panel -->
+      <div id="panelTopic" class="space-y-4">
+        <form onsubmit="submitTopic(event)" class="flex flex-col sm:flex-row gap-3">
+          <input id="topicInput" type="text" required
+            placeholder="Enter a Reel topic (e.g. Claude AI overview, 3 Python shortcuts, Morning habits)..."
+            class="flex-1 bg-obsidian border border-white/15 rounded-xl px-4 py-3 text-sm text-cream placeholder:text-muted focus:outline-none focus:border-coral" />
+          <button id="btnGenTopic" type="submit"
+            class="px-5 py-3 rounded-xl bg-coral hover:bg-corallight text-obsidian font-semibold text-sm transition whitespace-nowrap">
+            Generate 3 Scripts
+          </button>
+        </form>
+
+        <!-- Generated 3-option approval cards -->
+        <div id="topicOptionsContainer" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-corallight">Pick 1 of 3 Generated Scripts to Approve & Render</h3>
+            <span id="batchTag" class="text-xs text-muted font-mono"></span>
+          </div>
+          <div id="topicOptionsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- Option 2 Panel -->
+      <div id="panelScript" class="hidden space-y-3">
+        <form onsubmit="submitFullScript(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="scriptTitleInput" type="text"
+              placeholder="Optional Reel Title (auto-detected if blank)"
+              class="bg-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm text-cream placeholder:text-muted focus:outline-none focus:border-coral" />
+            <div class="text-xs text-muted flex items-center px-2">
+              Accepts plain paragraphs, Markdown (HOOK: / SCENE: / CTA:), or JSON.
+            </div>
+          </div>
+          <textarea id="fullScriptInput" rows="6" required
+            placeholder="Paste your full Reel script here...&#10;&#10;Example:&#10;HOOK: Most people use AI like a search engine.&#10;SCENE [stat_card | stat=200K+]: Claude reads whole codebases in one prompt.&#10;CTA: Follow for more local AI automations."
+            class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-3 text-sm text-cream placeholder:text-muted font-mono focus:outline-none focus:border-coral"></textarea>
+          <div class="flex items-center gap-3">
+            <button id="btnRunScript" type="submit"
+              class="px-5 py-2.5 rounded-xl bg-coral hover:bg-corallight text-obsidian font-semibold text-sm transition">
+              Start Automation (Save & Render)
+            </button>
+            <button type="button" onclick="saveFullScriptOnly()"
+              class="px-4 py-2.5 rounded-xl bg-cardbg hover:bg-white/10 border border-white/10 text-sm transition">
+              Save Only
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Scripts Library (2 cols) -->
+      <section class="lg:col-span-2 bg-charcoal border border-white/10 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">Saved Scripts & Flows (<span id="scriptCount">0</span>)</h2>
+          <span class="text-xs text-muted">Reads from <code class="text-corallight">scripts/*.json</code></span>
+        </div>
+        <div id="scriptsList" class="space-y-3"></div>
+      </section>
+
+      <!-- Render Queue + Finished Reels (1 col) -->
+      <section class="space-y-6">
+        <div class="bg-charcoal border border-white/10 rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Render Jobs</h2>
+          <div id="jobsList" class="space-y-2.5 text-xs text-muted">No render jobs yet.</div>
+        </div>
+
+        <div class="bg-charcoal border border-white/10 rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-semibold">Finished Reels (<span id="outputCount">0</span>)</h2>
+          <div id="outputsList" class="space-y-4 text-xs text-muted">No rendered MP4s yet.</div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    let currentOptions = [];
+    let pollTimer = null;
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tab) {
+      const isTopic = tab === 'topic';
+      document.getElementById('panelTopic').classList.toggle('hidden', !isTopic);
+      document.getElementById('panelScript').classList.toggle('hidden', isTopic);
+      document.getElementById('tabBtnTopic').className = isTopic
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-coral text-obsidian transition'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-cardbg text-cream/80 hover:text-cream transition';
+      document.getElementById('tabBtnScript').className = !isTopic
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-coral text-obsidian transition'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-cardbg text-cream/80 hover:text-cream transition';
+    }
+
+    async function submitTopic(e) {
+      e.preventDefault();
+      const topic = document.getElementById('topicInput').value.trim();
+      const voice = document.getElementById('voiceSelect').value;
+      if (!topic) return;
+      const btn = document.getElementById('btnGenTopic');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      try {
+        const res = await fetch('/api/topic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, voice }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed');
+        currentOptions = data.options || [];
+        document.getElementById('batchTag').textContent = `Batch: ${data.batch_id}`;
+        renderOptionCards();
+        await refreshState();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate 3 Scripts';
+      }
+    }
+
+    function renderOptionCards() {
+      const container = document.getElementById('topicOptionsContainer');
+      const grid = document.getElementById('topicOptionsGrid');
+      if (!currentOptions.length) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      grid.innerHTML = currentOptions.map((opt, idx) => {
+        const scenesHtml = (opt.scenes || []).map((sc, sIdx) => `
+          <div class="text-xs bg-obsidian/70 border border-white/5 rounded-lg p-2 space-y-1">
+            <div class="flex justify-between text-[11px] text-corallight font-mono">
+              <span>${sIdx + 1}. ${esc(sc.visual)}</span>
+              <span>${esc(sc.headline)}</span>
+            </div>
+            <textarea data-opt="${idx}" data-scene="${sIdx}" rows="2"
+              class="w-full bg-transparent text-cream/90 text-xs focus:outline-none resize-none">${esc(sc.text)}</textarea>
+          </div>
+        `).join('');
+        return `
+          <div class="bg-cardbg border border-white/10 rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-corallight">${esc(opt.angle_label)}</span>
+                <span class="text-muted">~${esc(opt.estimated_duration)}s</span>
+              </div>
+              <div class="font-semibold text-sm">${esc(opt.title)}</div>
+              <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">${scenesHtml}</div>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-white/10">
+              <button onclick="approveOption(${idx}, true)"
+                class="flex-1 px-3 py-2 rounded-lg bg-coral hover:bg-corallight text-obsidian font-semibold text-xs transition">
+                Approve & Render
+              </button>
+              <button onclick="approveOption(${idx}, false)"
+                class="px-3 py-2 rounded-lg bg-obsidian hover:bg-white/10 border border-white/10 text-xs transition">
+                Save Only
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function approveOption(idx, renderNow) {
+      const opt = JSON.parse(JSON.stringify(currentOptions[idx]));
+      document.querySelectorAll(`textarea[data-opt="${idx}"]`).forEach(el => {
+        const sIdx = Number(el.dataset.scene);
+        if (opt.scenes[sIdx]) opt.scenes[sIdx].text = el.value.trim();
+      });
+      if (opt.scenes.length) opt.hook = opt.scenes[0].text;
+      const res = await fetch('/api/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ script: opt, render_now: renderNow }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert('Error: ' + (err.detail || 'Approve failed'));
+        return;
+      }
+      await refreshState();
+      startFastPolling();
+    }
+
+    async function submitFullScript(e) {
+      e.preventDefault();
+      await sendFullScript(true);
+    }
+
+    async function saveFullScriptOnly() {
+      await sendFullScript(false);
+    }
+
+    async function sendFullScript(renderNow) {
+      const raw_script = document.getElementById('fullScriptInput').value.trim();
+      const title = document.getElementById('scriptTitleInput').value.trim();
+      const voice = document.getElementById('voiceSelect').value;
+      if (!raw_script) return alert('Please paste a script first.');
+      const res = await fetch('/api/script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw_script, title: title || null, voice, render_now: renderNow }),
+      });
+      const data = await res.json();
+      if (!res.ok) return alert('Error: ' + (data.detail || 'Parse failed'));
+      document.getElementById('fullScriptInput').value = '';
+      document.getElementById('scriptTitleInput').value = '';
+      await refreshState();
+      if (renderNow) startFastPolling();
+    }
+
+    async function renderExisting(scriptId) {
+      const res = await fetch(`/api/render/${encodeURIComponent(scriptId)}`, { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json();
+        alert('Error: ' + (data.detail || 'Render failed'));
+        return;
+      }
+      await refreshState();
+      startFastPolling();
+    }
+
+    async function batchRenderApproved() {
+      const res = await fetch('/api/batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ script_ids: [] }),
+      });
+      const data = await res.json();
+      if (data.queued === 0) {
+        alert('No pending or approved scripts to queue.');
+      } else {
+        await refreshState();
+        startFastPolling();
+      }
+    }
+
+    function statusBadge(status) {
+      const map = {
+        rendered: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        approved: 'bg-coral/20 text-corallight border-coral/40',
+        pending: 'bg-white/10 text-muted border-white/15',
+      };
+      return map[status] || map.pending;
+    }
+
+    async function refreshState() {
+      const res = await fetch('/api/state');
+      const state = await res.json();
+
+      // Voices dropdown (populate once)
+      const vs = document.getElementById('voiceSelect');
+      if (vs.options.length <= 1 && state.voices?.length) {
+        const cur = vs.value;
+        vs.innerHTML = state.voices.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('');
+        vs.value = cur;
+      }
+
+      // Scripts
+      const scripts = state.scripts || [];
+      document.getElementById('scriptCount').textContent = scripts.length;
+      const scriptsEl = document.getElementById('scriptsList');
+      if (!scripts.length) {
+        scriptsEl.innerHTML = '<div class="text-sm text-muted py-6 text-center">No scripts yet. Generate from a topic or paste a full script above.</div>';
+      } else {
+        scriptsEl.innerHTML = scripts.map(s => `
+          <div class="bg-cardbg/70 border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-sm">${esc(s.title)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full border ${statusBadge(s.status)}">${esc(s.status)}</span>
+                <span class="text-xs text-muted">${(s.scenes || []).length} scenes · ~${esc(s.estimated_duration)}s</span>
+              </div>
+              <p class="text-xs text-muted truncate">${esc(s.hook)}</p>
+              <div class="text-[11px] font-mono text-white/40">${esc(s.id)}.json${s.output_file ? ' → output/' + esc(s.output_file) : ''}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="renderExisting('${esc(s.id)}')"
+                class="px-3.5 py-2 rounded-lg bg-coral hover:bg-corallight text-obsidian font-semibold text-xs transition">
+                ${s.status === 'rendered' ? 'Re-render' : 'Render Reel'}
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Jobs
+      const jobs = state.jobs || [];
+      const jobsEl = document.getElementById('jobsList');
+      if (!jobs.length) {
+        jobsEl.innerHTML = '<div class="text-xs text-muted">No render jobs yet.</div>';
+      } else {
+        jobsEl.innerHTML = jobs.map(j => `
+          <div class="bg-cardbg/60 border border-white/10 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-cream truncate">${esc(j.title)}</span>
+              <span class="font-mono text-[11px] ${j.status === 'failed' ? 'text-red-400' : j.status === 'done' ? 'text-emerald-400' : 'text-corallight'}">${esc(j.status)} (${j.percent}%)</span>
+            </div>
+            <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden">
+              <div class="h-full ${j.status === 'failed' ? 'bg-red-500' : j.status === 'done' ? 'bg-emerald-400' : 'bg-coral'} transition-all" style="width:${j.percent}%"></div>
+            </div>
+            <div class="text-[11px] text-muted truncate">${esc(j.error || j.message)}</div>
+          </div>
+        `).join('');
+      }
+
+      // Outputs
+      const outputs = state.outputs || [];
+      document.getElementById('outputCount').textContent = outputs.length;
+      const outEl = document.getElementById('outputsList');
+      if (!outputs.length) {
+        outEl.innerHTML = '<div class="text-xs text-muted">No rendered MP4s yet.</div>';
+      } else {
+        outEl.innerHTML = outputs.map(o => `
+          <div class="bg-cardbg/60 border border-white/10 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cream truncate">${esc(o.filename)}</span>
+              <span class="text-[11px] text-muted shrink-0">${esc(o.size_kb)} KB</span>
+            </div>
+            <video controls preload="metadata" class="w-full max-h-80 rounded-lg bg-obsidian border border-white/10" src="${esc(o.url)}"></video>
+            <a href="${esc(o.url)}" download="${esc(o.filename)}"
+              class="block text-center px-3 py-1.5 rounded-lg bg-obsidian hover:bg-white/10 border border-white/10 text-xs font-medium text-corallight transition">
+              Download MP4
+            </a>
+          </div>
+        `).join('');
+      }
+
+      const active = jobs.some(j => j.status === 'queued' || j.status === 'running');
+      if (!active && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function startFastPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshState, 1200);
+    }
+
+    refreshState();
+  </script>
+</body>
+</html>

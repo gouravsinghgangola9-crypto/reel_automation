@@ -1,0 +1,30 @@
+# Rendered video & audio outputs
+output/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+
+# Local virtual environment & Python artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Pipeline cache & downloaded font assets
+.cache/
+assets/fonts/*.ttf
+assets/fonts/*.otf
+
+# Environment secrets & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

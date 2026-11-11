@@ -1,0 +1,27 @@
+[project]
+name = "reelforge"
+version = "0.1.0"
+description = "100% free local Instagram Reel automation pipeline (CLI + Web Dashboard)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "edge-tts>=6.1.0",
+    "pillow>=10.0.0",
+    "imageio-ffmpeg>=0.5.1",
+    "resvg-py>=0.2.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+reelforge = "cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["reelforge", "web"]
+py-modules = ["cli"]
